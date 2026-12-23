@@ -4,7 +4,7 @@
     z-index: 1;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.5s ease;
+    transition: opacity 240ms ease;
 }
 
 body.is-visualizing .visualizer-stage {
@@ -12,47 +12,62 @@ body.is-visualizing .visualizer-stage {
     pointer-events: auto;
 }
 
-.visualizer-canvas {
+.visualizer-canvas,
+.visualizer-canvas canvas {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
-.shape-toggle {
-    position: fixed;
-    top: 32px;
-    right: 32px;
-    z-index: 10;
-    padding: 8px 18px;
+.cube-canvas:focus-visible {
+    outline-offset: -5px;
+}
+
+.visualizer-header {
+    position: absolute;
+    inset: max(18px, env(safe-area-inset-top)) clamp(15px, 4vw, 55px) auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+.visualizer-header button {
+    pointer-events: auto;
+}
+
+.visualizer-stage[inert] button {
+    pointer-events: none;
+}
+
+.visualizer-modes {
+    display: flex;
+    padding: 4px;
+    gap: 3px;
+    border: 1px solid #ffffff20;
     border-radius: 999px;
-    background: rgba(20, 20, 20, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    color: #fff;
-    font-size: 13px;
-    cursor: pointer;
+    background: #1b1924e6;
 }
 
-.shape-toggle:hover {
-    background: rgba(30, 30, 30, 0.7);
-}
-
-.back-button {
-    position: fixed;
-    top: 32px;
-    left: 32px;
-    z-index: 10;
-    padding: 8px 18px;
+.visualizer-modes button {
+    padding: 7px 13px;
     border-radius: 999px;
-    background: rgba(20, 20, 20, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    color: #fff;
-    font-size: 13px;
-    cursor: pointer;
+    color: #c9c2d6;
+    font-size: 0.81rem;
+    font-weight: 600;
 }
 
-.back-button:hover {
-    background: rgba(30, 30, 30, 0.7);
+.visualizer-modes button[aria-pressed="true"] {
+    background: #e0d1fc;
+    color: #251b36;
+}
+
+.visualizer-modes button:hover:not([aria-pressed="true"], :disabled) {
+    background: #ffffff18;
+}
+
+.cube-canvas {
+    touch-action: none;
+    user-select: none;
 }

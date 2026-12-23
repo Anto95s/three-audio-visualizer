@@ -1,4 +1,3 @@
-/* Reset */
 *,
 *::before,
 *::after {
@@ -6,118 +5,64 @@
 }
 
 html {
-    font-size: 16px;
-    scroll-behavior: smooth;
-    background-color: #121212;
+    color-scheme: dark;
+    background: #101018;
 }
 
 body {
     margin: 0;
-    min-width: 320px;
-    min-height: 100vh;
-
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", Roboto, sans-serif;
-
-    background-color: #121212;
-    color: #e6e6e6;
-
-    line-height: 1.5;
-    text-rendering: optimizeLegibility;
+    min-height: 100dvh;
+    color: #f5f2fb;
+    font: 400 1rem/1.45 Inter, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
 }
 
-/* Titoli */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    color: #ffffff;
-    margin-top: 0;
-    font-weight: 600;
+button, input {
+    font: inherit;
 }
 
-/* Testo */
-p {
-    color: #cfcfcf;
-}
-
-/* Link */
-a {
-    color: #6ea8fe;
-    text-decoration: none;
-    transition: color 0.2s;
-}
-
-a:hover {
-    color: #9cc4ff;
-}
-
-/* Bottoni */
 button {
-    background: #242424;
-    color: #ffffff;
-    border: 1px solid #3a3a3a;
-    border-radius: 8px;
-    padding: 10px 16px;
+    border: 0;
+    color: inherit;
+    background: none;
     cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
 }
 
-button:hover {
-    background: #2f2f2f;
-    border-color: #5a5a5a;
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
 }
 
-/* Input */
-input,
-textarea,
-select {
-    background: #1b1b1b;
-    color: #ffffff;
-    border: 1px solid #333;
-    border-radius: 6px;
-    padding: 10px;
-    outline: none;
+:focus-visible {
+    outline: 2px solid #d2bafd;
+    outline-offset: 4px;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-    border-color: #6ea8fe;
+[hidden] {
+    display: none !important;
 }
 
-/* Card */
-.card {
-    background: #1a1a1a;
-    border: 1px solid #2d2d2d;
-    border-radius: 12px;
-    padding: 20px;
+.surface-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid #ffffff24;
+    background: #201e2bd9;
+    font-size: 0.81rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 180ms ease, border-color 180ms ease;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-    width: 10px;
+.surface-button:hover {
+    background: #393248;
+    border-color: #ffffff46;
 }
 
-::-webkit-scrollbar-track {
-    background: #161616;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #444;
-    border-radius: 8px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: #666;
-}
-
-/* Selezione testo */
-::selection {
-    background: #3b82f6;
-    color: white;
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; }
 }

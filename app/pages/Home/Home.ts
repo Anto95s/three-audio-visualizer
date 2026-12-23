@@ -1,6 +1,6 @@
 import "./style/style.css";
 import MusicSelector from "../../components/MusicSelector/MusicSelector";
-import Visualizer from "../../components/Visualizer/Visualizer";
+import Visualizer from "../../components/visualizer/Visualizer";
 
 export default {
   render() {

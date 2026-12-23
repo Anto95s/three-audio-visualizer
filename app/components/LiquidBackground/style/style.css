@@ -1,45 +1,20 @@
 .background-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    opacity: 0.9;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 42% 34%, #25233c, #12121c 68%, #090a10);
 }
 
 #background-canvas {
-    position: absolute;
-    inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 1;
+    opacity: 0.62;
 }
 
-#content {
-    mix-blend-mode: difference;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    font-size: 1.6rem;
-    justify-content: center;
-    align-items: center;
-    z-index: 2;
-}
-
-.txt-content {
-    border: 0.2rem solid white;
-    border-radius: 1rem;
-    padding: 0.98rem;
-}
-
-.background-overlay {
+.background-wrapper::after {
+    content: "";
     position: absolute;
     inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    backdrop-filter: blur(90px) saturate(160%);
-    -webkit-backdrop-filter: blur(90px) saturate(160%);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.4));
+    background: radial-gradient(ellipse at 50% 32%, transparent 10%, #0909108c 76%),
+        linear-gradient(0deg, #090a11 1%, transparent 58%);
 }

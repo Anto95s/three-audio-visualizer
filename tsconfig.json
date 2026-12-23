@@ -14,5 +14,8 @@
     "include": [
         "**/*.ts",
         "**/*.d.ts"
+    ],
+    "exclude": [
+        "app/components/visualizer/Visualizer-backup*.ts"
     ]
 }

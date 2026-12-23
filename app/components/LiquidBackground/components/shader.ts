@@ -36,7 +36,7 @@ void main() {
   uv = uv * 2.0 - 1.0;
   uv.x *= u_resolution.x / u_resolution.y;
 
-  float t = u_time * (0.22 + u_bass * 0.2 + u_mid * 0.1);
+  float t = u_time;
 
   // low end drives the big slow warp, like the fluid breathing with the beat
   vec2 warp = vec2(
@@ -62,7 +62,7 @@ void main() {
   field = smoothstep(-0.65, 0.65, field);
 
   float core = abs(field - 0.5);
-  float solidMask = smoothstep(0.30, 0.05, core);
+  float solidMask = 1.0 - smoothstep(0.05, 0.30, core);
 
   float mViolet = smoothstep(0.26, 0.80, sin(field * 4.2 - t * 0.8));
   float mMetal  = smoothstep(0.26, 0.86, sin(field * 3.4 + t * 0.6));
@@ -120,8 +120,8 @@ void main() {
     col += edge * 0.045;
   }
 
-  float g1 = grain(gl_FragCoord.xy / u_resolution.xy, u_time);
-  float g2 = grain(gl_FragCoord.xy / u_resolution.xy * 0.5, u_time * 0.7);
+  float g1 = grain(gl_FragCoord.xy / u_resolution.xy, 0.0);
+  float g2 = grain(gl_FragCoord.xy / u_resolution.xy * 0.5, 0.7);
   float g = g1 * 0.6 + g2 * 0.4;
   col += g * (0.04 + u_treble * 0.05);
 
