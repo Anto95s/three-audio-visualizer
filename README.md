@@ -15,6 +15,6 @@ npm install
 npm run dev
 ```
 
-Try it out here: https://music-visualizer-mocha.vercel.app/
+Hosted on Vercel. Try it out here: https://music-visualizer-mocha.vercel.app/
 
 <img width="1205" height="648" alt="Screenshot 2026-08-11 alle 15 33 23" src="https://github.com/user-attachments/assets/60789fcd-6838-417a-8544-51e27c08c843" />
