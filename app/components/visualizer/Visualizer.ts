@@ -59,6 +59,10 @@ export default {
     colors: defaultColors as readonly [string, string],
     silentSpectrum: new Float32Array(72),
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)"),
+    animationFrame: 0,
+    startAnimation: null as (() => void) | null,
+    restoreLayout: null as (() => void) | null,
+    wasViewing: false,
 
     render() {
         return `
@@ -101,6 +105,7 @@ export default {
 
         const layout = () => {
             const { clientWidth: width, clientHeight: height } = container;
+            if (!width || !height) return;
             const top = document.querySelector(".visualizer-header")!.getBoundingClientRect().bottom + 8;
             const bottom = document.querySelector(".player-pill")!.getBoundingClientRect().top - 12;
             const center = (top + bottom) / 2;
@@ -121,7 +126,7 @@ export default {
         let last = 0;
         let time = 0;
         const animate = (now: number) => {
-            requestAnimationFrame(animate);
+            this.animationFrame = requestAnimationFrame(animate);
             const delta = Math.min(last ? (now - last) / 1000 : 0, 0.05);
             last = now;
             time += delta;
@@ -137,7 +142,26 @@ export default {
 
             LiquidBackground.draw(now, this.bands?.bass ?? 0, this.bands?.mid ?? 0, this.bands?.treble ?? 0, this.reducedMotion.matches);
         };
-        requestAnimationFrame(animate);
+        this.startAnimation = () => {
+            last = 0;
+            this.animationFrame = requestAnimationFrame(animate);
+        };
+        this.restoreLayout = layout;
+        this.startAnimation();
+    },
+
+    suspend() {
+        this.playRequest++;
+        this.audioEl.pause();
+        cancelAnimationFrame(this.animationFrame);
+        this.wasViewing = document.body.classList.contains("is-visualizing");
+        document.body.classList.remove("is-visualizing");
+    },
+
+    resume() {
+        document.body.classList.toggle("is-visualizing", this.wasViewing);
+        this.restoreLayout?.();
+        this.startAnimation?.();
     },
 
     setShape(shape: Shape) {

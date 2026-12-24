@@ -52,6 +52,8 @@ button:disabled {
     border-radius: 999px;
     border: 1px solid #ffffff24;
     background: #201e2bd9;
+    color: inherit;
+    text-decoration: none;
     font-size: 0.81rem;
     font-weight: 600;
     white-space: nowrap;
@@ -61,6 +63,12 @@ button:disabled {
 .surface-button:hover {
     background: #393248;
     border-color: #ffffff46;
+}
+
+.carousel-arrow {
+    min-width: 42px;
+    min-height: 42px;
+    padding-inline: 9px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,8 +1,2 @@
-import Home from './pages/Home/Home';
-import type { Page } from './pages/Pages';
-
-const routes: Record<string, Page> = {
-    '/': Home,
-};
-
-export default routes;
+export const loadHome = () => import('./pages/Home/Home');
+export const loadAnalyzer = () => import('./pages/Analyzer/Analyzer');

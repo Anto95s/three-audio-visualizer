@@ -1,4 +1,4 @@
 export interface Page {
     render(): string;
-    init?(): void;
+    init(): void | (() => void);
 }

@@ -1,5 +1,6 @@
 import "./style/style.css";
 import { addLocalTracks, tracklist, type Track } from "../../utils/tracks";
+import { analyzerAccept, analyzerFileSupport, analyzerUploadError } from "../../utils/analyzerUpload";
 import Visualizer from "../visualizer/Visualizer";
 
 const iconPlay = `<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>`;
@@ -12,6 +13,15 @@ const iconVolume = `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 
 
 const iconAdd = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
 const iconVisualize = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg>`;
+const chevron = (direction: -1 | 1) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direction === -1 ? 'm15 6-6 6 6 6' : 'm9 6 6 6-6 6'}"/></svg>`;
+
+function carouselControl(direction: -1 | 1) {
+    const side = direction === -1 ? 'previous' : 'next';
+    return `
+        <div class="carousel-control carousel-control--${side}">
+            <button type="button" class="surface-button carousel-arrow" id="carousel-${side}" aria-label="Show Music Analyzer upload">${chevron(direction)}</button>
+        </div>`;
+}
 
 function createCard(track: Track, index: number) {
     const button = document.createElement("button");
@@ -42,10 +52,26 @@ export default {
                     </div>
                 </header>
                 <div class="library-content">
-                    <h1 id="library-title">Music Visualizer</h1>
-                    <div class="track-carousel" id="track-carousel" aria-label="Choose a track"></div>
+                    <h1 id="library-title" tabindex="-1">Music Visualizer</h1>
+                    <div class="carousel-navigation" role="group" aria-label="Browse tracks and Music Analyzer">
+                        ${carouselControl(-1)}
+                        <div class="carousel-slides">
+                            <div class="track-carousel" id="track-carousel" aria-label="Choose a track"></div>
+                            <div class="analyzer-upload-slide" id="analyzer-upload-slide" hidden inert>
+                                <button type="button" class="analyzer-upload-tile" id="analyzer-upload-tile" aria-describedby="analyzer-file-support">
+                                    ${iconAdd}
+                                    <strong>Choose an audio file</strong>
+                                    <span>or drag and drop</span>
+                                </button>
+                                <input id="analyzer-upload-file" type="file" accept="${analyzerAccept}" hidden>
+                            </div>
+                        </div>
+                        ${carouselControl(1)}
+                    </div>
                     <h2 id="selected-track" aria-live="polite"></h2>
                     <div class="track-position" id="track-position" aria-hidden="true"></div>
+                    <p class="track-position analyzer-upload-note" id="analyzer-file-support" hidden>${analyzerFileSupport}</p>
+                    <p class="analyzer-upload-note" id="analyzer-upload-status" role="status" hidden></p>
                 </div>
             </section>
 
@@ -77,7 +103,7 @@ export default {
         `;
     },
 
-    init() {
+    init(openAnalyzer: (file: File) => void) {
         const { audioEl } = Visualizer;
         const carousel = document.getElementById("track-carousel")!;
         const playPause = document.getElementById("play-pause-btn")!;
@@ -91,6 +117,69 @@ export default {
         let current = 0;
         const cards = tracklist.map(createCard);
         carousel.append(...cards);
+        const library = carousel.closest<HTMLElement>('.track-library')!;
+        const title = document.getElementById('library-title')!;
+        const upload = document.getElementById('analyzer-upload-slide')!;
+        const uploadFile = document.querySelector<HTMLInputElement>('#analyzer-upload-file')!;
+        const uploadStatus = document.getElementById('analyzer-upload-status')!;
+        const uploadNote = document.getElementById('analyzer-file-support')!;
+        const player = document.querySelector<HTMLElement>('.player')!;
+        const controls = [
+            { direction: -1, button: document.getElementById('carousel-previous')! },
+            { direction: 1, button: document.getElementById('carousel-next')! },
+        ] as const;
+
+        let showingUpload = false;
+        let slideAnimations: Animation[] = [];
+
+        const showUpload = (visible: boolean, direction?: -1 | 1) => {
+            if (visible === showingUpload) return;
+            showingUpload = visible;
+            const incoming = visible ? upload : carousel;
+            const outgoing = visible ? carousel : upload;
+            const animate = direction !== undefined && !Visualizer.reducedMotion.matches && typeof incoming.animate === 'function';
+            const distance = Math.min(280, Math.max(108, carousel.parentElement!.clientWidth * 0.28));
+            const offset = (direction ?? 0) * distance;
+            const start = (panel: HTMLElement, fallback: number, opacity: number) => {
+                if (!animate || panel.hidden) return { transform: `translateX(${fallback}px)`, opacity };
+                const style = getComputedStyle(panel);
+                return { transform: style.transform, opacity: Number(style.opacity) };
+            };
+            const incomingStart = start(incoming, offset, 0);
+            const outgoingStart = start(outgoing, 0, 1);
+            slideAnimations.forEach(animation => animation.cancel());
+            slideAnimations = [];
+
+            if (visible) audioEl.pause();
+            incoming.hidden = false;
+            incoming.inert = false;
+            outgoing.inert = true;
+            outgoing.hidden = !animate;
+            library.classList.toggle('is-showing-analyzer', visible);
+            title.textContent = visible ? 'Music Analyzer' : 'Music Visualizer';
+            uploadNote.hidden = !visible;
+            position.hidden = player.hidden = visible;
+            uploadStatus.hidden = true;
+            for (const { button } of controls) {
+                button.setAttribute('aria-label', visible ? 'Show Music Visualizer tracks' : 'Show Music Analyzer upload');
+            }
+
+            if (!animate) return;
+            const timing = { duration: 230, easing: 'cubic-bezier(0.22, 0.68, 0.28, 1)', fill: 'both' } as const;
+            const exit = outgoing.animate([outgoingStart, { transform: `translateX(${-offset}px)`, opacity: 0 }], timing);
+            const enter = incoming.animate([incomingStart, { transform: 'translateX(0)', opacity: 1 }], timing);
+            const heading = title.animate([
+                { transform: `translateX(${Math.sign(offset) * 18}px)`, opacity: 0.55 },
+                { transform: 'translateX(0)', opacity: 1 },
+            ], timing);
+            slideAnimations = [exit, enter, heading];
+            enter.onfinish = () => {
+                if (!slideAnimations.includes(enter)) return;
+                outgoing.hidden = true;
+                slideAnimations.forEach(animation => animation.cancel());
+                slideAnimations = [];
+            };
+        };
 
         const select = (index: number) => {
             const total = tracklist.length;
@@ -116,6 +205,37 @@ export default {
             }
             Visualizer.selectTrack(current, !audioEl.paused);
         };
+
+        for (const { direction, button } of controls) {
+            button.addEventListener('click', () => showUpload(!showingUpload, direction));
+        }
+
+        const submitAudio = (file?: File) => {
+            if (!file) return;
+            const error = analyzerUploadError(file);
+            uploadStatus.textContent = error ?? '';
+            uploadStatus.hidden = !error;
+            if (!error) openAnalyzer(file);
+        };
+        document.getElementById('analyzer-upload-tile')!.addEventListener('click', () => uploadFile.click());
+        uploadFile.addEventListener('change', () => {
+            submitAudio(uploadFile.files?.[0]);
+            uploadFile.value = '';
+        });
+        upload.addEventListener('dragover', (event) => {
+            if (!event.dataTransfer?.types.includes('Files')) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+            upload.classList.add('is-dragging');
+        });
+        upload.addEventListener('dragleave', (event) => {
+            if (!upload.contains(event.relatedTarget as Node | null)) upload.classList.remove('is-dragging');
+        });
+        upload.addEventListener('drop', (event) => {
+            event.preventDefault();
+            upload.classList.remove('is-dragging');
+            submitAudio(event.dataTransfer?.files[0]);
+        });
 
         carousel.addEventListener("click", (event) => {
             const card = (event.target as HTMLElement).closest<HTMLButtonElement>(".track-card");
@@ -186,5 +306,6 @@ export default {
         Visualizer.setVolume(volume.valueAsNumber);
         volume.addEventListener("input", () => { Visualizer.setVolume(volume.valueAsNumber); });
         select(0);
+        return () => showUpload(true);
     },
 };
