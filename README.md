@@ -13,5 +13,7 @@ npm run dev
 
 Hosted on Vercel. Try it out here: https://music-visualizer-mocha.vercel.app/
 
-![Uploading image.png…]()
+<img width="2880" height="1542" alt="image" src="https://github.com/user-attachments/assets/674b532b-89c7-4af8-9fa9-c8a7c56d423f" />
+<img width="2234" height="1442" alt="image" src="https://github.com/user-attachments/assets/9a875157-4676-4155-921d-13e06f9bcb57" />
+
 
